@@ -192,3 +192,9 @@ Claude와의 기획·제작 대화(2026-11-05)를 정리한 문서입니다. 같
 - 겨울 이벤트: winterOn() = 12월(또는 주소에 ?winter). 겨울 전구색, 솔가지 가랜드, 코바늘 눈꽃 4개, 창틀 눈, 문 앞 매트(drawWinterStatic/drawWinterWindow), 목도리 손님과 겨울 대사, 12월 첫 영업일 우체국 편지(save.winterY).
 - 노르딕 배색 도안책(id nordic, 240코인): 새 기법 N(배색 겉뜨기, → 입력, 색=KCOL=order.yarn2). 배색실은 바탕이 밝으면 잉크 네이비, 어두우면 눈꽃 화이트. 스타일 folk(북유럽 포크), 리듬 NA~ND. 작품에 yarn2 저장, 액자·미니 견본에서 N 칸은 배색색.
 - 글꼴 서브셋 재생성(새 글자 포함).
+
+
+## 2026-12-04 업데이트 (안드로이드 1.0.2 / versionCode 3)
+- 뜨개 화면 렉: 엄지 받침(원+삼각형)을 padSprite(R,taps,lit)로 오프스크린 캐시. 6배 느린 CPU 기준 27fps → 60fps.
+- 매일 선물 꾸러미: 실제 날짜 기준 하루 1번(save.giftDay = todayKey()), 2일차부터. 카운터 옆 GIFT={x:181,y:115}, lifeTap에서 열기. 코인 15~30, 자투리 실 2~3, 20% 확률 새 염색약. 벌점 없음.
+- 세로 화면 안내: #rotP (pointer:coarse이고 세로일 때), 뜨는 중이면 pause(). checkRot()가 resize/orientationchange/시작 시 실행.

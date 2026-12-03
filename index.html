@@ -40,6 +40,13 @@ body{height:100%;margin:0;background:#6a4a4f;color:var(--ink);font-family:var(--
 .btn:disabled{background:var(--paper-2);color:var(--muted);cursor:not-allowed;box-shadow:none;border-color:#d8b99c}
 .btn:active:not(:disabled){transform:translateY(var(--u));box-shadow:none}
 .btn:focus-visible,.pbtn:focus-visible,.seg button:focus-visible{outline:var(--u) dashed var(--pink);outline-offset:var(--u)}
+#rotP{position:fixed;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:12px;background:#2b1d22;color:#fff3dc;font-family:Galmuri11,sans-serif;text-align:center;
+  background-image:radial-gradient(rgba(255,243,220,.05) 1.5px,transparent 1.5px);background-size:22px 22px}
+#rotP[hidden]{display:none}
+#rotP canvas{width:clamp(120px,32vmin,260px);height:clamp(120px,32vmin,260px);image-rendering:pixelated;animation:hkRot 2.6s ease-in-out infinite}
+#rotP b{font-size:clamp(18px,5vmin,40px);text-shadow:0 2px 7px rgba(16,6,10,.14)}#rotP p{margin:0;font-size:clamp(13px,3.2vmin,26px);opacity:.8}
+@keyframes hkRot{0%,25%{transform:rotate(0)}55%,90%{transform:rotate(-90deg)}100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){#rotP canvas{animation:none;transform:rotate(-90deg)}}
 .panel{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,10,15,.5);z-index:2}
 .box{background:var(--paper);border:var(--u) solid var(--ink);border-radius:calc(var(--u)*8);box-shadow:0 calc(var(--u)*3) 0 rgba(91,58,51,.45);padding:calc(var(--u)*6) calc(var(--u)*8);display:grid;gap:calc(var(--u)*4);max-width:calc(var(--u)*290);max-height:calc(var(--u)*166);overflow:auto;box-sizing:border-box;
   background-image:radial-gradient(#e8d3c3 calc(var(--u)*.6),transparent calc(var(--u)*.6));background-size:calc(var(--u)*8) calc(var(--u)*8)}
@@ -330,6 +337,7 @@ kbd{font-family:var(--pix);font-size:var(--fs);color:#cdb4a6}
       </div>
     </div>
 
+    <div id="rotP" hidden role="alert"><canvas id="rotPic" width="34" height="34" aria-hidden="true"></canvas><b>가로로 돌려 주세요</b><p>돌리면 하던 곳에서 바로 이어져요</p></div>
     <div class="panel" id="quickP" hidden>
       <div class="box" style="width:min(calc(100% - 24px),calc(var(--u)*300))">
         <h2>30초 배우기</h2>
@@ -771,7 +779,7 @@ function drawShop(pn){
   if(owned('metro')){const sw=Math.round(Math.sin(pn/300)*2);x.fillStyle=C.ink;x.fillRect(109,80,7,12);x.fillStyle=C.woodL;x.fillRect(110,81,5,11);x.fillStyle=C.ink;x.fillRect(112+sw,78,1,8)}
   if(owned('piggy')){x.fillStyle=C.ink;x.fillRect(143,84,13,8);x.fillStyle=C.pink;x.fillRect(144,85,11,6);x.fillStyle=C.ink;x.fillRect(146,86,1,1);x.fillRect(152,84,2,1);x.fillStyle=shade(C.pink,.8);x.fillRect(144,89,2,2)}
   x.restore();
-  drawCrafted(x,pn);drawShopLife(x,pn);
+  drawCrafted(x,pn);drawShopLife(x,pn);drawGift(x,pn);
   /* customers */
   const sorted=shop.custs.slice().sort((a,b)=>a.x-b.x);
   for(const c of sorted){const fr=custSprites(c.pal),f=c.walking?Math.floor(pn/160+c.bob)%2:0,hop=c.mood==='happy'?Math.max(0,Math.sin((pn-c.moodT)/90))*3:Math.round(Math.sin(pn/500+c.bob)*.6+.4);
@@ -1397,6 +1405,13 @@ function fit(){const w=$('wrap').clientWidth,h=$('wrap').clientHeight;fitW=w;fit
   const f=Math.min(w/VW,h/VH);let s=f;SCALE_PX=s;
   stageEl.style.setProperty('--u',s+'px');stageEl.style.setProperty('--fs',Math.max(10,Math.round(6*s))+'px')}
 addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);
+/* phones lock to landscape, but large-screen Android (16+) and browsers may turn the game upright: ask to turn it back, and hold the song meanwhile */
+function checkRot(){const por=matchMedia('(pointer:coarse)').matches&&innerHeight>innerWidth*1.1,el=$('rotP');if(el.hidden===!por)return;el.hidden=!por;
+  if(por){const c=$('rotPic'),x=c.getContext('2d');if(!c.dataset.drawn){c.dataset.drawn=1;
+      x.drawImage(sprite(['..pppppppppp..','.pppppppppppp.','.pSSSSSSSSSSp.','.pSSSSSSSSSSp.','.pSSSyyyySSSp.','.pSSyYyyyySSp.','.pSSyyYyyySSp.','.pSSyyyYyySSp.','.pSSSyyyySSSp.','.pSSSSSSSSSSp.','.pSSSSSSSSSSp.','.pSSSSSSSSSSp.','.pSSSSSSSSSSp.','.pSSSSSSSSSSp.','.pSSSSSSSSSSp.','.pppppppppppp.','.ppppp..ppppp.','.pppppppppppp.','..pppppppppp..'],
+        {p:'#946856',S:'#2a2f50',y:'#f5a0b3',Y:'#c86a86'}),9,7)}
+    if(typeof scene!=='undefined'&&scene==='knit')pause()}}
+addEventListener('resize',checkRot);addEventListener('orientationchange',()=>setTimeout(checkRot,120));
 /* thumb pad on the right: the swipe can start anywhere, but this gives the thumb a home that is not the judge circle */
 const TOUCH=matchMedia('(pointer:coarse)').matches;
 const PAD=()=>{const S_=SET(),w=Math.round(96*[.8,1,1.2][S_.pad]),pos=S_.padPos||'rb';
@@ -1424,9 +1439,11 @@ function startPadEdit(){padEdit=true;$('pauseP').hidden=true;$('padBar').hidden=
 function endPadEdit(){padEdit=false;padDrag=null;$('padBar').hidden=true;persist();$('pauseP').hidden=false;$('resumeBtn').focus()}
 $('padMove').addEventListener('click',startPadEdit);$('padDone').addEventListener('click',endPadEdit);
 $('padReset').addEventListener('click',()=>{const S_=SET();S_.padPos='rb';delete S_.padF;persist()});
-function drawPad(pn){if(!(TOUCH||padEdit)||st.phase==='idle')return;const x=ctx,p=PAD(),cx=Math.round(p.x+p.w/2),cy=Math.round(p.y+p.h/2),R=Math.min(p.w,p.h)/2,taps=P.moves.some(m=>MOVE[m].ins.some(d=>d==='TL'||d==='TR'));
+/* the thumb rest is drawn pixel by pixel once per size / pressed arrow and then copied each frame (it cost most of the frame on slow phones) */
+const padCache=new Map();
+function padSprite(R,taps,lit){const key=R+'|'+taps+'|'+lit;if(padCache.has(key))return padCache.get(key);if(padCache.size>40)padCache.clear();
+  const S=Math.ceil(R)*2+6,cv=document.createElement('canvas');cv.width=S;cv.height=S;const x=cv.getContext('2d'),cx=Math.ceil(R)+3,cy=cx;
   for(let yy=-R;yy<=R;yy++)for(let xx=-R;xx<=R;xx++){const d=Math.hypot(xx+.5,yy+.5);if(d>R)continue;x.fillStyle=d>R-3?'rgba(30,14,20,.12)':'rgba(30,14,20,.2)';x.fillRect(cx+xx,cy+yy,1,1)}
-  const now=performance.now(),lit=st.press&&now-st.press.t<140?st.press.dir:null;
   /* rounded triangles pointing outward, leather with a brass edge; the pressed one glows */
   const tri=(ax,ay,dx,dy,on)=>{const L=16,B=13,fill=on?'#d9a050':'#6b3f2c',hi=on?'#ffe0a0':'#9a6a48',lo=on?'#a8742c':'#4a2a1c';
     const at=(i,j,c)=>{x.fillStyle=c;x.fillRect(ax+dx*i+dy*j,ay+dy*i+dx*j,1,1)};
@@ -1439,6 +1456,10 @@ function drawPad(pn){if(!(TOUCH||padEdit)||st.phase==='idle')return;const x=ctx,
   tri(cx,cy-e,0,-1,lit==='U');tri(cx,cy+e,0,1,lit==='D');
   tri(cx-e,cy,-1,0,lit==='L'||lit==='TL');tri(cx+e,cy,1,0,lit==='R'||lit==='TR');
   if(taps){x.fillStyle='rgba(246,216,144,.35)';for(let yy=-R+14;yy<R-13;yy+=3)x.fillRect(cx,cy+yy,1,2)}
+  padCache.set(key,cv);return cv}
+function drawPad(pn){if(!(TOUCH||padEdit)||st.phase==='idle')return;const x=ctx,p=PAD(),cx=Math.round(p.x+p.w/2),cy=Math.round(p.y+p.h/2),R=Math.min(p.w,p.h)/2,taps=P.moves.some(m=>MOVE[m].ins.some(d=>d==='TL'||d==='TR'));
+  const now=performance.now(),lit=st.press&&now-st.press.t<140?st.press.dir:null,e=Math.min(R-6,31);
+  const spr=padSprite(R,taps,lit==='TL'?'L':lit==='TR'?'R':lit==='UR'||lit==='DL'?null:lit);x.drawImage(spr,cx-Math.ceil(R)-3,cy-Math.ceil(R)-3);
   if(padDirs().diag){const o=Math.round(e*.62);txt('↗',cx+o,cy-o-7,lit==='UR'?'#ffe0a0':'rgba(246,216,144,.8)','center',12,true,C.ink);txt('↙',cx-o,cy+o-7,lit==='DL'?'#ffe0a0':'rgba(246,216,144,.8)','center',12,true,C.ink)}
   const k=(pn-padTouch.t)/260;if(k<1){x.globalAlpha=1-k;ring(x,Math.round(padTouch.x),Math.round(padTouch.y),5+Math.round(k*6),C.gold,1);x.globalAlpha=1}
   if(padEdit){x.fillStyle='rgba(20,10,15,.35)';x.fillRect(-OX,-OY,VW,VH);x.fillStyle=Math.floor(pn/300)%2?C.gold:C.cream;
@@ -1515,6 +1536,19 @@ const CAT_NAMES=['보리','두부','호떡','모찌','콩이','루루','밤톨',
 const CAT_PERK={tip:'팁 +5%',gold:'황금 실이 더 자주 나와요',luck:'선물 받을 확률 +10%',calm:'놓쳐도 반주가 덜 줄어요'};
 const CAT_SPOTS=[[96,144],[222,63],[124,150],[284,142]];
 const TG={x:300,y:162},SC={x:250,y:154};
+/* ---------- daily gift: once per calendar day a little parcel waits beside the counter (nothing is lost if it is missed) ---------- */
+const GIFT={x:181,y:115};
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const giftReady=()=>scene==='shop'&&!!save.today&&save.day>=2&&save.giftDay!==todayKey();
+const PARCEL=['..r....r..','...r..r...','....rr....','kkkkrrkkkk','kKKKrrKKKk','kKKKrrKKKk','rrrrrrrrrr','kKKKrrKKKk','kKKKrrKKKk','kKKKrrKKKk','kkkkkkkkkk'];
+let parcelImg=null;
+function drawGift(x,pn){if(!giftReady())return;parcelImg=parcelImg||sprite(PARCEL,{k:'#b07a52',K:'#d6a272',r:'#f5a0b3'});
+  const bob=Math.round(Math.sin(pn/300)*1),gx=GIFT.x-6,gy=GIFT.y-6+bob;x.fillStyle='rgba(20,8,14,.25)';x.fillRect(gx+1,GIFT.y+7,10,2);x.drawImage(parcelImg,gx,gy);
+  const t=(pn/1600)%1;if(t<.35){x.fillStyle=C.gold;const sx=gx+11,sy=gy-1;x.fillRect(sx,sy-1,1,3);x.fillRect(sx-1,sy,3,1)}}
+function openGift(){const ys=yarns(),y=rnd(ys),coins=15+Math.floor(Math.random()*16),sc=2+(Math.random()<.5?1:0);save.giftDay=todayKey();
+  save.coins+=coins;addScraps(y[0],y[1],sc);let extra='';
+  if(Math.random()<.2){const nd=DYES.filter(d=>!(save.dyes||[]).includes(d.n));if(nd.length){const d=rnd(nd);save.dyes.push(d.n);extra=` · 새 염색약 '${d.n}'!`}}
+  craftChime(!!extra);coinSfx(3);toast(`선물 꾸러미: +${coins}코인 · ${y[1]} 자투리 실 ${sc}개${extra}`);if(save.today)save.today.log.events.push('카운터 옆 선물 꾸러미를 열었다.');persist()}
 
 const REGS=[
  {id:'soonja',name:'순자 할머니',from:2,fav:'heart',special:'영감님 생신 목도리',pal:{hair:'#d8cfc4',shirt:'#c4b0ff',pants:'#8a6a55',skin:'#ffe0c4',hat:null,scarf:'#e46a64'},
@@ -1573,7 +1607,7 @@ function lifeStartDay(){ens();shop.toastQ=[];shop.toastCur=null;const d=save.day
   if(save.mailQ.length){save.letters.unshift(...save.mailQ.map(m=>({...m,read:false})));save.mailQ=[];save.letters=save.letters.slice(0,40);toast('편지가 왔어요! 편지함을 열어봐요')}
   if(T.tangle&&!T.tg.done)toast('바닥에 엉킨 실뭉치가 있어요. 톡톡 눌러 풀어봐요');
   if(T.stray&&!T.strayDone&&save.cats.length<4)toast('문 앞에 길고양이가 왔어요. 눌러봐요');
-  toast('오늘의 목표 3개가 생겼어요 · 목표 버튼');if(story().started)storyHint()}
+  toast('오늘의 목표 3개가 생겼어요 · 목표 버튼');if(save.day>=2&&save.giftDay!==todayKey())toast('카운터 옆에 선물 꾸러미가 와 있어요. 눌러 열어 봐요');if(story().started)storyHint()}
 function lifeCustomer(i){const T=ens().today||{regs:[]},pats=myPats(),ys=yarns();
   const rid=i===1?T.regs[0]:(i===Math.min(3,shop.total-1)&&i!==1?T.regs[1]:null);
   const newest=save.lastBook&&owned(save.lastBook)?save.lastBook:pats[pats.length-1];
@@ -1688,6 +1722,7 @@ function custDeco(x,c,pn){const cx2=Math.round(c.x);
   if(c.golden&&Math.floor(pn/220)%2){x.fillStyle=C.gold;x.fillRect(cx2-9,128,2,2);x.fillRect(cx2+8,133,2,2);x.fillRect(cx2+6,123,1,1);x.fillRect(cx2-6,121,1,1)}
   if(c.reg)heartPx(x,cx2-1,SHOPCFG.big?115:122,C.rose)}
 function lifeTap(q){const T=save.today;if(!T)return false;
+  if(giftReady()&&Math.hypot(q.x-GIFT.x,q.y-GIFT.y)<12){openGift();return true}
   if(T.tangle&&!T.tg.done&&Math.hypot(q.x-TG.x,q.y-TG.y)<13){T.tg.taps++;shop.tgT=performance.now();initAudio();tone(st.ac.currentTime,hz(74+T.tg.taps*2),'square',.04,.06,.002);
     if(T.tg.taps>=8){T.tg.done=true;save.coins+=15;coinSfx(3);toast('엉킨 실뭉치를 다 풀었어요! +15코인');T.log.events.push('엉킨 실뭉치를 끝까지 풀었다.');ev('tangle',1);persist()}return true}
   if(T.stray&&!T.strayDone&&save.cats.length<4&&Math.hypot(q.x-SC.x-9,q.y-SC.y-4)<14){openAdopt();return true}
@@ -1968,7 +2003,7 @@ function lifeHud(){const un=(save.letters||[]).filter(m=>!m.read).length,t=un?`�
 
 if(globalThis.__HANKO_TEST__)globalThis.__hanko={SHOPCFG,custCache,craft:{doCraft,addScraps,scrapTotal},pad:()=>PAD(),life:{dayCtx,lifeStartDay,openGoals,openMail,openDye,openStudio,startImprov,createCustom,lifeTap,openAdopt,lifeEndDay,ens},get lastResult(){return lastResult},get deco(){return deco},placeOf,pill,pnow,st,get scene(){return scene},shop,get order(){return order},input:d=>input(d,performance.now()),now,openOrder,frontCustomer,get save(){return save},set save(v){save=v}};
 /* GitHub Pages: if the phone shows a cached older copy, fetch the newest one and reload once */
-const BUILD='6b08c986';
+const BUILD='6b11ff8c';
 if(/^https?:$/.test(location.protocol)&&/github\.io$/.test(location.hostname)){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([0-9a-z]+)'/);
   if(m&&m[1]!==BUILD&&!sessionStorage.getItem('hk-reload-'+m[1])){sessionStorage.setItem('hk-reload-'+m[1],'1');location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}catch(e){}}
 /* in a browser tab (not a home-screen app, no fullscreen): suggest the home-screen app, and keep stray swipes from moving the page */
@@ -1978,7 +2013,7 @@ if(/^https?:$/.test(location.protocol)&&/github\.io$/.test(location.hostname)){t
     t.textContent=ios?'주소창 없이 하려면: 공유 버튼 → \'홈 화면에 추가\' 후 그 아이콘으로 열어요.':'주소창 없이 하려면: 브라우저 메뉴 → \'홈 화면에 추가\'(앱 설치) 후 그 아이콘으로 열어요.'}}
 document.addEventListener('touchmove',e=>{if(!e.target.closest||!e.target.closest('.box,.tabs,.hbody'))e.preventDefault()},{passive:false});
 refreshTitle();fit();
-(document.fonts&&document.fonts.load?document.fonts.load('12px Galmuri11'):Promise.resolve()).finally(()=>requestAnimationFrame(frame));
+checkRot();(document.fonts&&document.fonts.load?document.fonts.load('12px Galmuri11'):Promise.resolve()).finally(()=>requestAnimationFrame(frame));
 /* =========================================================
    10. Story: 실타래 마을의 마지막 단
    Grandma's shawl holds the town together. Its end is coming loose: colours fade
