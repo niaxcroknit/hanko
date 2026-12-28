@@ -40,7 +40,13 @@ public class MainActivity extends Activity {
     private static final int REQ_OPEN_FILE = 1;
     private static final int REQ_SAVE_FILE = 2;
 
+    /** 진짜 배너 광고 단위 ID (AdMob). 출시용 빌드에서만 쓰고, ▶로 실행하면 테스트 광고가 나와요. */
+    private static final String AD_UNIT = "ca-app-pub-2486517051650098/4035687463";
+    /** 광고는 첫 화면에서만. 가게를 보거나 뜨개를 뜨는 동안에는 없어요. */
+    private static final String AD_WHEN = "!document.getElementById('titleP').hidden";
+
     private WebView web;
+    private AdBar adBar;
     private ValueCallback<Uri[]> fileCallback;
     private String pendingSaveText;
     private long lastBackAt;
@@ -62,7 +68,8 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
-        setContentView(web);
+        adBar = AdBar.attach(this, web, web, AD_UNIT, AD_WHEN, 0xFF2B1D22, false);
+        setContentView(adBar.column());
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -238,10 +245,12 @@ public class MainActivity extends Activity {
             web.onResume();
             web.resumeTimers();
         }
+        if (adBar != null) adBar.resume();
     }
 
     @Override
     protected void onPause() {
+        if (adBar != null) adBar.pause();
         // the game pauses itself when the page is hidden; then stop timers to save battery
         if (web != null) {
             web.onPause();
@@ -261,6 +270,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33 && backCallback != null) {
             getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback((OnBackInvokedCallback) backCallback);
         }
+        if (adBar != null) adBar.destroy();
         if (web != null) {
             web.removeJavascriptInterface("HankoAndroid");
             web.destroy();

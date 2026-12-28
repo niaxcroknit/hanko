@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- 하단 배너 광고(AdMob): 인터넷, 연결 상태 확인, 광고 ID -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- landscape game, but do not block devices that lack the feature flag -->
     <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
@@ -14,6 +17,11 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:theme="@style/Theme.Hanko">
+        <!-- AdMob 앱 ID (~ 가 들어간 것) -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-2486517051650098~7355348311" />
+
 
         <activity
             android:name=".MainActivity"
